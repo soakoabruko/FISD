@@ -1,5 +1,14 @@
+#!/usr/bin/env python3
 from dataclasses import dataclass
 from enum import StrEnum
+
+
+@dataclass(slots=True)
+class User:
+    id: int
+    email: str
+    password_hash: str
+    username: str
 
 
 class RecipeCategory(StrEnum):
@@ -33,12 +42,13 @@ class Ingredient:
 @dataclass(frozen=True, slots=True)
 class RecipeStep:
     desc: str
-    image_url: str | None = None
+    image_url: str
 
 
 @dataclass(slots=True)
 class Recipe:
     id: int
+    author: User
     title: str
     category: RecipeCategory
     cook_time: int
@@ -48,9 +58,3 @@ class Recipe:
 
 RECIPE_CATEGORY_OPTIONS = (ALL_RECIPE_CATEGORY_OPTION, *RecipeCategory)
 RECIPE_SORT_OPTIONS = ("Новые", "Старые", "Быстрые", "Долгие")
-SORT_RULES = {
-    "Новые": (lambda recipe: -recipe.id),
-    "Старые": (lambda recipe: recipe.id),
-    "Быстрые": (lambda recipe: recipe.cook_time),
-    "Долгие": (lambda recipe: -recipe.cook_time),
-}

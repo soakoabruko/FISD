@@ -72,6 +72,8 @@ img {
 input[type="text"],
 input[type="number"],
 input[type="url"],
+input[type="password"],
+input[type="email"],
 select {
     font-family: Verdana, sans-serif;
     font-size: 0.9rem;

@@ -7,15 +7,15 @@
         <input 
             type="text" 
             name="search_query" 
-            placeholder="Поиск по названию" 
-            value="{{ search_query|default('') }}"
+            placeholder="Поиск по названию и ингредиентам" 
+            value="{{ search_query }}"
         >
 
         <select name="category">
-            {% for category_item in category_lst|default([]) %}
+            {% for category_item in category_lst %}
                 <option
                     value="{{ category_item }}"
-                    {% if category|default('Все') == category_item %}
+                    {% if category == category_item %}
                         selected
                     {% endif %}
                 >
@@ -25,10 +25,10 @@
         </select>
 
         <select name="sort">
-            {% for sort_item in sort_lst|default([]) %}
+            {% for sort_item in sort_lst %}
                 <option
                     value="{{ sort_item }}"
-                    {% if sort|default('Новые') == sort_item %}
+                    {% if sort == sort_item %}
                         selected
                     {% endif %}
                 >
@@ -40,7 +40,7 @@
         <button type="submit">Найти</button>
     </form>
 
-    <h2>Список рецептов ({{ recipes|default([])|length }})</h2>
+    <h2>Список рецептов ({{ recipes|length }})</h2>
 
     {% if recipes %}
         <ul>
@@ -48,17 +48,11 @@
 
             {% for recipe in recipes %}
                 <li>
-                    <h3>
-                        {% if recipe.id %}
-                            <a href="{{ url_for('recipe_detail', recipe_id=recipe.id) }}">{{ recipe.title|default('—') }}</a>
-                        {% else %}
-                            <span>{{ recipe.title|default('—') }}</span>
-                        {% endif %}
-                    </h3>
+                    <h3><a href="{{ url_for('recipe_detail', recipe_id=recipe.id) }}">{{ recipe.title }}</a></h3>
 
-                    <p><strong>Категория:</strong> {{ recipe.category|default('—') }} | <strong>Время приготовления:</strong> {{ recipe.cook_time|default('—') }} мин.</p>
+                    <p><strong>Категория:</strong> {{ recipe.category }} | <strong>Время приготовления:</strong> {{ recipe.cook_time }} мин.</p>
                     
-                    <p><strong>Ингредиентов:</strong> {{ recipe.ingredients|default([])|length }} шт.</p>
+                    <p><strong>Ингредиентов:</strong> {{ recipe.ingredients|length }} шт.</p>
                 </li>
 
                 <hr>

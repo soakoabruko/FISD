@@ -1,10 +1,12 @@
 {% extends "base.html" %}
 
 {% block content %}
+    {% set recipe_form_data = recipe_form_data|default({}) %}
+
     <h2>{% block form_title %}{% endblock %}</h2>
 
     {% for error in errors|default([]) %}
-        <p style="color: red;"><strong>Ошибка:</strong> {{error}}</p>
+        <p style="color: red;"><strong>Ошибка:</strong> {{ error }}</p>
     {% endfor %}
 
     <form
@@ -31,7 +33,7 @@
                 id="category"
                 name="category"
             >
-                {% for category_item in category_lst|default([]) %}
+                {% for category_item in category_lst %}
                     <option
                         value="{{ category_item }}"
                         {% if recipe_form_data.get('category', 'Завтрак') == category_item %}
@@ -66,7 +68,7 @@
                 <div class="ingredient-row">
                     <input
                         type="text"
-                        name="ingredient_name[]"
+                        name="ingredient_names[]"
                         placeholder="Название ингредиента *"
                         value="{{ ingredient.get('name', '') }}"
                         required
@@ -74,7 +76,7 @@
 
                     <input
                         type="number"
-                        name="ingredient_amount[]"
+                        name="ingredient_amounts[]"
                         step="0.01"
                         min="0.01"
                         placeholder="Кол-во ингредиента *"
@@ -82,8 +84,8 @@
                         required
                     >
                     
-                    <select name="ingredient_unit[]">
-                        {% for unit_item in unit_lst|default([]) %}
+                    <select name="ingredient_units[]">
+                        {% for unit_item in unit_lst %}
                             <option
                                 value="{{ unit_item }}"
                                 {% if ingredient.get('unit', 'г') == unit_item %}
@@ -121,7 +123,7 @@
                 <div class="step-row">
                     <input
                         type="text"
-                        name="step_desc[]"
+                        name="step_descs[]"
                         placeholder="Описание шага *" 
                         value="{{ step.get('desc', '') }}"
                         required
@@ -129,7 +131,7 @@
 
                     <input
                         type="url"
-                        name="step_image_url[]"
+                        name="step_image_urls[]"
                         placeholder="Ссылка на изображение"
                         value="{{ step.get('image_url', '') }}"
                     >

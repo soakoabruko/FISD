@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block page_title %}Регистрация — Книга рецептов{% endblock %}
+
+{% block content %}
+    {% set register_form_data = register_form_data | default({}) %}
+
+    <h2>Регистрация</h2>
+
+    {% for error in errors|default([]) %}
+        <p style="color: red;"><strong>Ошибка:</strong> {{ error }}</p>
+    {% endfor %}
+
+    <form action="{{ url_for('register') }}" method="POST">
+        <div>
+            <label for="username">Имя пользователя:</label>
+
+            <input 
+                type="text" 
+                id="username" 
+                name="username" 
+                value="{{ register_form_data.get('username', '') }}" 
+                required
+            >
+        </div>
+
+        <div>
+            <label for="email">Почта:</label>
+
+            <input 
+                type="email" 
+                id="email" 
+                name="email" 
+                value="{{ register_form_data.get('email', '') }}" 
+                required
+            >
+        </div>
+
+        <div>
+            <label for="password">Пароль:</label>
+
+            <input 
+                type="password" 
+                id="password" 
+                name="password"
+                value="{{ register_form_data.get('password', '') }}" 
+                required
+            >
+        </div>
+
+        <div>
+            <label for="confirm_password">Подтверждение пароля:</label>
+
+            <input 
+                type="password" 
+                id="confirm_password" 
+                name="confirm_password" 
+                value="{{ register_form_data.get('confirm_password', '') }}" 
+                required
+            >
+        </div>
+
+        <button type="submit">Зарегистрироваться</button>
+    </form>
+{% endblock %}

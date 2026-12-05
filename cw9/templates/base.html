@@ -14,7 +14,17 @@
             <h1>Кулинарная книга</h1>
 
             <nav>
-                <a href="{{ url_for('index') }}">Все рецепты</a> | <a href="{{ url_for('add_recipe') }}">Добавить рецепт</a>
+                <a href="{{ url_for('index') }}">Все рецепты</a>
+
+                {% if user %}
+                    | <a href="{{ url_for('add_recipe') }}">Добавить рецепт</a>
+
+                    | <a href="{{ url_for('logout') }}">Выход</a>
+                {% else %}
+                    | <a href="{{ url_for('login') }}">Вход</a>
+
+                    | <a href="{{ url_for('register') }}">Регистрация</a>
+                {% endif %}
             </nav>
             
             <hr>
