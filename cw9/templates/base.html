@@ -14,16 +14,20 @@
             <h1>Кулинарная книга</h1>
 
             <nav>
-                <a href="{{ url_for('index') }}">Все рецепты</a>
+                <a href="{{ url_for('recipes.index') }}">Все рецепты</a>
 
-                {% if user %}
-                    | <a href="{{ url_for('add_recipe') }}">Добавить рецепт</a>
+                {% if current_user %}
+                    | <a href="{{ url_for('recipes.add') }}">Добавить рецепт</a>
 
-                    | <a href="{{ url_for('logout') }}">Выход</a>
+                    | <form action="{{ url_for('auth.logout') }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <button type="submit">Выйти</button>
+                    </form>
                 {% else %}
-                    | <a href="{{ url_for('login') }}">Вход</a>
+                    | <a href="{{ url_for('auth.login') }}">Вход</a>
 
-                    | <a href="{{ url_for('register') }}">Регистрация</a>
+                    | <a href="{{ url_for('auth.register') }}">Регистрация</a>
                 {% endif %}
             </nav>
             
@@ -31,6 +35,10 @@
         </header>
 
         <main>
+            {% for category, message in get_flashed_messages(with_categories=true) %}
+                <p class="notice {{ category }}" role="status">{{ message }}</p>
+            {% endfor %}
+
             {% block content %}{% endblock %}
         </main>
     </body>

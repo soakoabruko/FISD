@@ -3,15 +3,11 @@
 {% block page_title %}Регистрация — Книга рецептов{% endblock %}
 
 {% block content %}
-    {% set register_form_data = register_form_data | default({}) %}
-
     <h2>Регистрация</h2>
 
-    {% for error in errors|default([]) %}
-        <p style="color: red;"><strong>Ошибка:</strong> {{ error }}</p>
-    {% endfor %}
+    <form action="{{ url_for('auth.register') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-    <form action="{{ url_for('register') }}" method="POST">
         <div>
             <label for="username">Имя пользователя:</label>
 
@@ -19,7 +15,7 @@
                 type="text" 
                 id="username" 
                 name="username" 
-                value="{{ register_form_data.get('username', '') }}" 
+                value="{{ username|default('') }}" 
                 required
             >
         </div>
@@ -31,7 +27,7 @@
                 type="email" 
                 id="email" 
                 name="email" 
-                value="{{ register_form_data.get('email', '') }}" 
+                value="{{ email|default('') }}" 
                 required
             >
         </div>
@@ -43,7 +39,6 @@
                 type="password" 
                 id="password" 
                 name="password"
-                value="{{ register_form_data.get('password', '') }}" 
                 required
             >
         </div>
@@ -55,7 +50,6 @@
                 type="password" 
                 id="confirm_password" 
                 name="confirm_password" 
-                value="{{ register_form_data.get('confirm_password', '') }}" 
                 required
             >
         </div>

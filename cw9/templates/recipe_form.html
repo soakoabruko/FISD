@@ -1,26 +1,22 @@
 {% extends "base.html" %}
 
 {% block content %}
-    {% set recipe_form_data = recipe_form_data|default({}) %}
-
     <h2>{% block form_title %}{% endblock %}</h2>
-
-    {% for error in errors|default([]) %}
-        <p style="color: red;"><strong>Ошибка:</strong> {{ error }}</p>
-    {% endfor %}
 
     <form
         method="POST"
         action="{% block action %}{% endblock %}"
     >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
         <p>
-            <label for="title"><strong>Название блюда *:</strong></label><br>
+            <label for="recipe_name"><strong>Название блюда *:</strong></label><br>
 
             <input
                 type="text"
-                id="title"
-                name="title"
-                value="{{ recipe_form_data.get('title', '') }}"
+                id="recipe_name"
+                name="recipe_name"
+                value="{{ recipe_name|default('') }}"
                 size="40"
                 required
             >
@@ -29,18 +25,13 @@
         <p>
             <label for="category"><strong>Категория *:</strong></label><br>
 
-            <select
-                id="category"
-                name="category"
-            >
-                {% for category_item in category_lst %}
-                    <option
-                        value="{{ category_item }}"
-                        {% if recipe_form_data.get('category', 'Завтрак') == category_item %}
-                            selected
-                        {% endif %}
-                    >
-                        {{ category_item }}
+            <select id="category" name="category">
+                <option value="Завтрак" {% if not category or category == "Завтрак" %}selected{% endif %}>
+                    Завтрак
+                </option>
+                {% for category_option in ("Обед", "Ужин", "Перекус", "Десерт", "Напиток") %}
+                    <option value="{{ category_option }}" {% if category == category_option %}selected{% endif %}>
+                        {{ category_option }}
                     </option>
                 {% endfor %}
             </select>
@@ -54,7 +45,7 @@
                 id="cook_time"
                 name="cook_time"
                 min="1"
-                value="{{ recipe_form_data.get('cook_time', '') }}"
+                value="{{ cook_time|default('') }}"
                 required
             >
         </p>
@@ -64,35 +55,33 @@
         <h3>Ингредиенты *</h3>
 
         <div id="ingredients-list">
-            {% for ingredient in recipe_form_data.get('ingredients', []) or [{}] %}
+            {% for ingredient_name, amount, unit in ingredients %}
                 <div class="ingredient-row">
                     <input
                         type="text"
-                        name="ingredient_names[]"
+                        name="ingredient_name"
                         placeholder="Название ингредиента *"
-                        value="{{ ingredient.get('name', '') }}"
+                        value="{{ ingredient_name }}"
                         required
                     >
 
                     <input
                         type="number"
-                        name="ingredient_amounts[]"
+                        name="amount"
                         step="0.01"
                         min="0.01"
                         placeholder="Кол-во ингредиента *"
-                        value="{{ ingredient.get('amount', '') }}"
+                        value="{{ amount }}"
                         required
                     >
                     
-                    <select name="ingredient_units[]">
-                        {% for unit_item in unit_lst %}
-                            <option
-                                value="{{ unit_item }}"
-                                {% if ingredient.get('unit', 'г') == unit_item %}
-                                    selected
-                                {% endif %}
-                            >
-                                {{ unit_item }}
+                    <select name="unit">
+                        <option value="шт" {% if not unit or unit == "шт" %}selected{% endif %}>
+                            шт
+                        </option>
+                        {% for unit_option in ("г", "кг", "мл", "л") %}
+                            <option value="{{ unit_option }}" {% if unit == unit_option %}selected{% endif %}>
+                                {{ unit_option }}
                             </option>
                         {% endfor %}
                     </select>
@@ -119,21 +108,21 @@
         <h3>Шаги приготовления *</h3>
 
         <div id="steps-list">
-            {% for step in recipe_form_data.get('steps', []) or [{}] %}
+            {% for desc, image_url in steps %}
                 <div class="step-row">
                     <input
                         type="text"
-                        name="step_descs[]"
+                        name="desc"
                         placeholder="Описание шага *" 
-                        value="{{ step.get('desc', '') }}"
+                        value="{{ desc }}"
                         required
                     >
 
                     <input
                         type="url"
-                        name="step_image_urls[]"
+                        name="image_url"
                         placeholder="Ссылка на изображение"
-                        value="{{ step.get('image_url', '') }}"
+                        value="{{ image_url }}"
                     >
 
                     <button
@@ -158,40 +147,83 @@
         <button type="submit">Сохранить рецепт</button>
     </form>
 
+    <template id="ingredient-template">
+        <div class="ingredient-row">
+            <input
+                type="text"
+                name="ingredient_name"
+                placeholder="Название ингредиента *"
+                required
+            >
+
+            <input
+                type="number"
+                name="amount"
+                step="0.01"
+                min="0.01"
+                placeholder="Кол-во ингредиента *"
+                required
+            >
+
+            <select name="unit">
+                <option value="шт" selected>
+                    шт
+                </option>
+                {% for unit_option in ("г", "кг", "мл", "л") %}
+                    <option value="{{ unit_option }}">
+                        {{ unit_option }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button
+                type="button"
+                onclick="removeRow(this)"
+            >
+                Удалить
+            </button>
+        </div>
+    </template>
+
+    <template id="step-template">
+        <div class="step-row">
+            <input
+                type="text"
+                name="desc"
+                placeholder="Описание шага *"
+                required
+            >
+
+            <input
+                type="url"
+                name="image_url"
+                placeholder="Ссылка на изображение"
+            >
+
+            <button
+                type="button"
+                onclick="removeRow(this)"
+            >
+                Удалить
+            </button>
+        </div>
+    </template>
+
     <script>
-        function clearRowFields(row) {
-            row.querySelectorAll('input').forEach(input => {
-                input.value = '';
-            });
-
-            row.querySelectorAll('select').forEach(select => {
-                select.selectedIndex = 0;
-            });
-        }
-
         function addIngredient() {
+            const template = document.getElementById('ingredient-template');
             const list = document.getElementById('ingredients-list');
-            const firstRow = list.querySelector('.ingredient-row');
-            const newRow = firstRow.cloneNode(true);
-            
-            clearRowFields(newRow);
-            list.appendChild(newRow);
+            list.appendChild(template.content.cloneNode(true));
         }
 
         function addStep() {
+            const template = document.getElementById('step-template');
             const list = document.getElementById('steps-list');
-            const firstRow = list.querySelector('.step-row');
-            const newRow = firstRow.cloneNode(true);
-            
-            clearRowFields(newRow);
-            list.appendChild(newRow);
+            list.appendChild(template.content.cloneNode(true));
         }
 
         function removeRow(button) {
-            const container = button.parentElement.parentElement;
-            if (container.children.length > 1) {
-                button.parentElement.remove();
-            }
+            button.parentElement.remove();
         }
     </script>
 {% endblock %}

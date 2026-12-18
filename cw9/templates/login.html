@@ -3,15 +3,11 @@
 {% block page_title %}Вход — Книга рецептов{% endblock %}
 
 {% block content %}
-    {% set login_form_data = login_form_data|default({}) %}
-
     <h2>Вход</h2>
+    
+    <form action="{{ url_for('auth.login') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-    {% for error in errors|default([]) %}
-        <p style="color: red;"><strong>Ошибка:</strong> {{error}}</p>
-    {% endfor %}
-
-    <form action="{{ url_for('login') }}" method="POST">
         <div>
             <label for="email">Почта:</label>
 
@@ -19,7 +15,7 @@
                 type="email" 
                 id="email" 
                 name="email" 
-                value="{{ login_form_data.get('email', '') }}" 
+                value="{{ email|default('') }}" 
                 required
             >
         </div>
@@ -30,8 +26,7 @@
             <input 
                 type="password" 
                 id="password" 
-                name="password"
-                value="{{ login_form_data.get('password', '') }}" 
+                name="password" 
                 required
             >
         </div>
